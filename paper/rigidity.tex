@@ -1,0 +1,1026 @@
+% Standalone pdfLaTeX source. Run three times for all references.
+\documentclass[11pt,a4paper]{article}
+% Omit volatile pdfTeX metadata to make the output reproducible.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\usepackage{enumitem,needspace,placeins,tikz}
+\usepackage[font=small,labelfont=bf,labelsep=quad]{caption}
+\definecolor{ink}{HTML}{15334B}
+\definecolor{accent}{HTML}{006861}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,bookmarksnumbered=true]{hyperref}
+\usepackage{bookmark}
+\usepackage{xurl}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ray}[1]{\langle #1\rangle}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\proj}{proj}
+\DeclareMathOperator{\Span}{span}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt,leftmargin=*}
+\setlength{\parskip}{1.2pt plus .6pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{13pt}
+\setlength{\intextsep}{11pt}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ink}Nonclassical families of orthogonal quantum Latin squares}
+\fancyhead[R]{\footnotesize\sffamily\color{accent}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\S\,\thesection}{}}
+\fancyfoot[C]{\footnotesize\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\articleTitle}{Bounds for nonclassical families of orthogonal quantum Latin squares}
+\hypersetup{pdftitle={\articleTitle},pdfauthor={Sergio Hernandez Lopez},pdfsubject={Combinatorial designs and quantum information},
+pdfkeywords={Quantum Latin squares, line incidence, orthogonal arrays}}
+\newcommand{\articleByline}{Sergio Hernandez Lopez\\[2pt]{\small Accon Smart, Spain}}
+\newcommand{\articleDate}{21 December 2026}
+\newcommand{\humanContribution}{The author chose the topic, supplied earlier notes and directed the project.}
+\newcommand{\archiveStatement}{The accompanying supplement, \emph{Bounds for nonclassical families of orthogonal quantum Latin squares, verification materials}, contains the Lean sources, exact tests, normalized records and source checksums. It is available at \url{https://github.com/droidosergioh/quantum-latin-nonclassical}. Section~\ref{sec:replay} describes how to reconstruct the records from the public catalogue~\cite{EW}.}
+\begin{document}
+\thispagestyle{plain}
+{\centering\LARGE\bfseries\color{ink}\articleTitle\par}
+\vspace{8pt}
+{\centering\normalsize\articleByline\par}
+\vspace{2pt}
+{\centering\small\articleDate\par}
+\vspace{10pt}
+\begingroup\small
+\noindent\textbf{Abstract.}
+A quantum Latin square of order $n$ assigns unit vectors in $\CC^n$ to the cells of a square grid, with an orthonormal basis on every row and column. Two squares are orthogonal when their cellwise tensor products form an orthonormal basis. Suppose a family of $t$ pairwise orthogonal squares contains one with more than $n$ distinct rays. We prove that $t+2<n$ and $t^2<(n-t)(n-t-2)^2$. In particular, every family of $n-3$ squares is classical for $n\ge5$. The argument bounds the overlap of distinct rays even when all other squares are quantum. The maximum sizes of nonclassical families at seven and eight are $2$ and $3$, respectively, by proofs without enumeration. At nine the known lower bound is $3$. The matching upper bound is conditional on the published
+count of $371$ paratopism classes of five-coordinate orthogonal arrays of order nine
+and uses exact rank tests. With the published count of $2165$ classes of
+four-coordinate arrays at eight, rank, support and partition tests
+classify the nonclassical completions of two classical squares.
+Their possible numbers of rays are $10,12,14,16$. In both computations we
+verify the two-coordinate projections and separate records by invariants.
+\par\medskip
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 05B15. Secondary 81P45.\\
+\textbf{Keywords.} Quantum Latin square, orthogonal array, orthogonality, resolvability.
+\par\endgroup
+
+\section{Introduction}
+
+A Latin square arranges $n$ letters so that each occurs once per row and once per column. Represent the letters by an orthonormal basis of $\CC^n$. The quantum version keeps the basis condition on each line and allows the basis to vary. Such variation can increase the number of distinct states represented in the grid. We study how much of this freedom survives when many squares must be orthogonal.
+
+Following Musto and Vicary~\cite{MV,MV2}, a \emph{quantum Latin square} of order $n\ge2$ is an $n$ by $n$ grid of unit vectors in $\CC^n$ whose rows and columns are orthonormal bases. Two such squares are \emph{orthogonal} if the $n^2$ tensor products of corresponding entries form an orthonormal basis of $\CC^n\otimes\CC^n$. In a family of size $t$ every two squares must be orthogonal. This definition requires a product vector at every cell in the pair. For a different model allowing entangled cell states see Rather et al.~\cite{Rather}. We refer to the squares in a family as its outputs.
+
+The ray of a nonzero vector is its complex span. The number of distinct rays in a square is its \emph{cardinality}. A square is \emph{classical} if it uses just $n$ rays, necessarily the rays of its first row. Such a square is an ordinary Latin square up to a common unitary transformation and phases at the cells. A family is classical if all its outputs are classical, with possibly different bases. In this case the tensor condition is equivalent to classical orthogonality of the Latin squares. A family is \emph{nonclassical} if at least one output is nonclassical. Let $M(n)$ be the largest size of a nonclassical family of order $n$, with value zero if none exists.
+
+Ball and Simoens~\cite[Theorem~5]{BSlarge} proved that for $n\ge3$ any family of $n-2$ squares is classical, so $M(n)\le n-3$. Their Problem~16 asks whether the assertion persists at $n-3$, with order four excepted. We give an affirmative answer and an upper bound that leaves a growing gap from $n$. We use the following observation throughout. Any subfamily remains pairwise orthogonal. By retaining one specified nonclassical output and any $k-1$ others, a nonclassical family of size $t$ gives one of size $k$ whenever $1\le k\le t$.
+
+\begin{theorem}\label{t:bound}
+In a nonclassical family of size $t$ and order $n$,
+\[
+              t+2<n,\qquad t^2\le (n-t)(n-t-2)^2 .
+\]
+\end{theorem}
+Theorem~\ref{t:strict} excludes equality in the bound on $t^2$.
+Corollary~\ref{c:deficit} gives the explicit estimate
+$M(n)<n-n^{2/3}+\tfrac23n^{1/3}-1$ for $n\ge4$.
+This also holds if $M(n)=0$, since $n^{1/3}>3/2$ in this range.
+\begin{corollary}\label{c:problem16}
+For $n\ge5$ every family of $n-3$ pairwise orthogonal quantum Latin squares is classical.
+\end{corollary}
+\begin{proof}
+A nonclassical family of that size would satisfy $(n-3)^2\le3$.
+\end{proof}
+
+For $n=3$ the question at $n-3$ concerns the empty family. At $n=4$ a single square need not be classical, as the construction in Section~\ref{sec:lower} shows. Theorem~\ref{t:bound} and the same constructions recover the known values $M(2)=M(3)=0$ and $M(4)=M(5)=1$~\cite[Table~1]{BSlarge}. For larger orders Theorem~\ref{t:bound} controls the full range of family sizes. Its proof uses the product bases to bound the inner product of two distinct rays in a square, then counts how many positions are available in a row missing one of those rays. All companions may themselves be nonclassical.
+
+An \emph{orthogonal array} with $d$ coordinates of order $n$ consists
+of $n^2$ words over $n$ letters such that the projection onto any two
+coordinates is bijective. A \emph{species} is a paratopism class.
+One may permute all $d$ coordinates, including row and column when
+designated, and relabel the letters independently in each coordinate.
+
+\begin{theorem}\label{t:small}
+Without any catalogue assumption,
+\[
+                          M(7)=2,\qquad M(8)=3,\qquad 3\le M(9)\le4 .
+\]
+If there are at most $371$ species of five-coordinate orthogonal arrays
+of order nine, then $M(9)=3$. This implication uses the projection,
+separation and rank tests in Section~\ref{sec:rank}.
+\end{theorem}
+Egan and Wanless~\cite[Table~6]{EW} supply the species bound at nine.
+The unconditional upper bound follows at once from Theorem~\ref{t:bound}
+by excluding a subfamily of size five, since $25>4\cdot2^2$.
+
+When at least two outputs are nonclassical, Proposition~\ref{p:two} and Corollary~\ref{c:deficit} improve the coefficient of $n^{2/3}$ in our lower bound for $n-t$ from $1$ to $2^{1/3}$. Theorem~\ref{t:strict} sharpens Theorem~\ref{t:bound} for general families by rounding a common support count and proving that equality cannot hold. Its proof uses binary rank at order eight and eigenvalue multiplicities at larger orders.
+
+For $M(7)$, $M(8)$, $M(9)$ the previous intervals in~\cite[Table~2]{BSlarge} were $[2,4]$, $[2,5]$, $[3,6]$. For $10\le n\le17$, Theorem~\ref{t:strict} gives $M(n)\le5,6,6,7,8,8,9,10$, respectively, in place of the bound $n-3$ of~\cite[Theorem~5]{BSlarge}; for example $M(16)\le9$. Every family of $n-4$ squares is classical for $n\ge7$. For $n\ge8$ this follows from Theorem~\ref{t:strict}, since otherwise $(n-4)^2<16$. At order six even a pair is impossible~\cite{BS}.
+
+The lower bound at order eight comes from a change of basis on parts of a classical array. Section~\ref{sec:seven} treats order seven directly using the supports of unitary matrices. Theorem~\ref{t:strict} settles the upper bound at eight. We also give a common proof of the three upper bounds. First we control the multiplicity of each ray. We show that a counterexample at the next size could have just one nonclassical output. Its companions then form a classical orthogonal array. On a suitable line of each such array, incidence matrices of subsets of at most twenty cells force every other vector to use one of the line's rays. This common proof uses the published species counts~\cite{EW}. Only at nine do we need it to determine the maximum. The test of each individual array is independent of that enumeration.
+
+A completion of $k$ mutually orthogonal classical Latin squares is a quantum Latin square orthogonal to each of them. These are precisely the $k$-resolvable quantum Latin squares with the prescribed resolutions in the sense of Zhang and Cao~\cite[Lemma~2.2]{ZC}. Their discussion in~\cite[\S5]{ZC} leaves the existence of completions with $n^2$ rays open at several orders. Theorem~\ref{t:small} rules out even a nonclassical completion for $k=2$ at order seven and for $k=3$ at order eight. Under the cited species bound the same exclusion holds for $k=3$ at order nine. At order eight there is more to say about $k=2$.
+
+\begin{theorem}\label{t:switch}
+Assume that there are at most $2165$ species of four-coordinate orthogonal arrays of order eight, as reported in~\cite[Table~6]{EW}. Then exactly three of the $2165$ species of pairs of orthogonal classical Latin squares admit a nonclassical completion. Every such completion comes from a classical completion by unitary changes of basis on parts of mutually orthogonal planes, as described in Section~\ref{sec:sw}. Cell phases are arbitrary. For each of those three species the possible cardinalities over
+all completions are $8,10,12,14,16$. The implication uses the projection, separation, support and partition tests in Sections~\ref{sec:rank} and~\ref{sec:sw}. For the three exhibited species the description and ray counts hold independently of the census bound.
+\end{theorem}
+
+For prime powers $q\ge4$, Section~\ref{sec:lower} gives $M(q)\ge\lfloor q/2\rfloor-1$. Ball and Simoens~\cite[Corollary~7]{BSlarge} proved the odd case. At $8$ and $16$ we raise the lower bounds in~\cite[Table~2]{BSlarge} from $2,4$ to $3,7$, respectively.
+
+\section{Methodology}\label{sec:methods}
+
+\paragraph{Scope of the proofs.}
+The general bounds, the reduction to at most one nonclassical output in
+Theorem~\ref{t:small} (Proposition~\ref{p:reduce}) and the constructions use no search. For the two
+census results we check projections and separate records by invariants.
+The last column lists further tests. All computations are exact.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Conclusion & Required census bound~\cite[Table~6]{EW} & Additional tests \\
+\midrule
+$M(7)=2$, $M(8)=3$, $3\le M(9)\le4$ & None & None \\
+$M(9)\le3$ & $371$ species, five coordinates & Incidence ranks \\
+Theorem~\ref{t:switch} at eight & $2165$ species, four coordinates & Supports and partitions \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Formal verification.}
+In Lean~4 with Mathlib~\cite{Lean,Mathlib}, the accompanying project proves the angle bound of Lemma~\ref{l:angle}, the inequalities of Theorem~\ref{t:bound} and Corollary~\ref{c:problem16}. It uses orthonormal bases in complex Euclidean spaces and their tensor products. The formal proof also covers Lemma~\ref{l:plane} and the multiplicity estimates through Proposition~\ref{p:mult}. These results are independent of the enumeration. The formalization extends to Proposition~\ref{p:two}, Corollary~\ref{c:deficit} and the reduction in Proposition~\ref{p:reduce}, including the unitary matrix lemmas. It also covers Lemma~\ref{l:inc}, the modular rank argument, the pruning and switching criteria and explicit examples at order eight. The census and the results of the finite tests are hypotheses in the corresponding formal implications. Lean also verifies Theorem~\ref{t:strict}, the constructions of Proposition~\ref{p:lower} for every prime power and the exact maxima at seven and eight without census assumptions. At nine the construction is unconditional. The upper bound uses the finite hypotheses just described.
+
+\paragraph{Computational checks.}
+The short rank test in Section~\ref{sec:rank} uses one row per array. For the classification in Section~\ref{sec:sw}, the Python calculation uses a test for disjoint pairs on one line as a shortcut. We also ran it on all lines without this shortcut, using exact rational elimination when binary rank did not suffice. A second calculation in C++ uses binary rank and a large prime with an explicit minor bound. The two full calculations agree on all nullity counts, final edge counts, the absence of triangles and the partition table. They use different elimination and enumeration procedures on the same normalized representatives. Section~\ref{sec:replay} gives the verification instructions.
+
+\paragraph{Use of AI.}
+\humanContribution\ OpenAI Codex contributed to the proofs, literature checks, formalization, algorithms, tests and exposition. Claude Code (Claude Opus 5.5) and Gemini 4 Neon supplied mathematical critiques. The author takes full responsibility for the content of this paper.
+
+\paragraph{Data availability.}
+\archiveStatement
+
+\section{An angle bound for an arbitrary family}\label{sec:angle}
+
+We take the inner product to be linear in its second argument. Write $\Omega$ for the $n^2$ cells. In addition to the $t$ outputs, attach to each cell the standard basis vectors labeling its row and its column. Call these $t+2$ assignments \emph{coordinates}. For any two different coordinates the cellwise products form an orthonormal basis. This holds also for the two added coordinates, by the line conditions. Neither added coordinate is required to be a quantum Latin square. We only require $t\ge1$.
+
+For coordinate $i$ let $v_i(z)$ be the unit vector at $z$. For a unit vector $u$ put
+\[
+  w^i_u(z)=|\langle u,v_i(z)\rangle|^2,\qquad
+  p_i(x,z)=w^i_{v_i(x)}(z).
+\]
+By Parseval,
+\begin{equation}\label{eq:mass}
+ \sum_{z\in\Omega} w^i_u(z)=n,\qquad
+ \sum_{z\in\Omega} w^i_u(z)w^j_v(z)=1\quad(i\ne j).
+\end{equation}
+The first identity uses the rows of an output, or the $n$ occurrences of a coordinate label for the two added coordinates. The second uses the product basis. For distinct $x,z$ we have $p_i(x,z)p_j(x,z)=0$ whenever $i\ne j$, by orthogonality of their two product vectors. Thus at most one $p_i(x,z)$ is nonzero.
+
+Fix an output $X$ and write $v_x=v_X(x)$. Let $D$ be the set of the other $d=t+1$ coordinates, including the row and column. Set
+\[
+                   a_x(z)=\sum_{j\in D}p_j(x,z).
+\]
+Then $a_x(x)=d$, while $0\le a_x(z)\le1$ for $z\ne x$ and $a_x(z)>0$ implies $v_z\perp v_x$ there.
+
+\begin{lemma}\label{l:angle}
+If $v_x,v_y$ represent distinct nonorthogonal rays, then
+\[
+         0<c=|\langle v_x,v_y\rangle|
+             \le\frac{n-d-1}{d-1}=\frac{n-t-2}{t}.
+\]
+\end{lemma}
+\begin{proof}
+Let $B$ be the set of cells $z\notin\{x,y\}$ with $a_x(z)=a_y(z)=0$. Summing the resolutions of the identity over the $n$ rows gives
+\[
+       \sum_{z\in B}\langle v_x,v_z\rangle\langle v_z,v_y\rangle
+                       =(n-2)\langle v_x,v_y\rangle .
+\]
+Indeed, outside $B\cup\{x,y\}$ a positive $a_x(z)$ or $a_y(z)$ makes one factor zero. Meanwhile
+\[
+ \sum_{z\in B}p_X(x,z)
+    \le n-1-c^2-\sum_{z\notin\{x,y\}}p_X(x,z)a_y(z)
+    =n-d-1+(d-1)c^2 .
+\]
+For the inequality use $a_y(z)\le1$ off $y$ and its vanishing on $B$. For the equality, each term of $a_y$ contributes one before removing $x,y$, by~\eqref{eq:mass}. At $x$ it contributes zero because $p_X(x,y)>0$, and at $y$ it contributes $c^2$. The same bound holds on interchanging $x,y$. Thus Cauchy--Schwarz gives
+\[
+ 0\le n-d-1+(d-1)c^2-(n-2)c
+     =(1-c)\bigl(n-d-1-(d-1)c\bigr).
+\]
+Since $c<1$, the assertion follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:bound}]
+If all rows of $X$ have the same set of rays, it is classical. Otherwise there is a cell $x$ and a row missing its ray. In the expansion of $v_x$ on that row, all nonzero coefficients have modulus at most $(n-t-2)/t$ by Lemma~\ref{l:angle}. In particular $n-t-2>0$. The missing row is different from the row of $x$. Compare $x$ with that row in each of the other $t-1$ outputs. Each comparison has a nonzero entry by Parseval. These supports, and that of the expansion of $v_x$, are disjoint and avoid the column of $x$. Hence the expansion of $v_x$ uses at most $n-1-(t-1)=n-t$ positions, proving
+\[
+                  1\le(n-t)\left(\frac{n-t-2}{t}\right)^2 .
+\]
+This proves the two inequalities.
+\end{proof}
+
+\begin{lemma}\label{l:plane}
+If a two-dimensional subspace contains three distinct rays of $X$, two of them orthogonal, then $n\ge2d$.
+\end{lemma}
+\begin{proof}
+Write the representatives as $v_x,v_y,v_z$, with $v_x\perp v_y$. Let $u$ be a unit vector in their plane perpendicular to $v_z$. Then
+\[
+    w^X_u(x)+w^X_u(y)=1,\qquad w^X_u(z)=0 .
+\]
+For $h$ outside these three cells with $w^X_u(h)>0$, at most one of $a_x(h),a_y(h),a_z(h)$ is positive. Otherwise $v_h$ is orthogonal to two different rays of the plane. Thus the sum of the three weights is at most one there. By~\eqref{eq:mass} the total of $w^X_u(h)(a_x(h)+a_y(h)+a_z(h))$ over all $h$ is $3d$. At $x,y$ the sum of the three $a$'s is at most $d+1$, since $v_z$ is nonorthogonal to both. Indeed, orthogonality to one in this plane would force agreement with the other ray. At $z$ the contribution vanishes. Hence $3d\le d+1+n-1$. This proves the claim.
+\end{proof}
+
+\section{How often a ray can occur}\label{sec:rep}
+
+A repeated ray reduces the dimension available to the other coordinates. We count this loss by means of orthogonal projections. Write $b=n-t$ and let $w=w(n,t)>1$ be a common lower bound for the number of nonzero terms needed to expand an entry of any output on a grid row or column missing its ray. Lemmas~\ref{l:angle} and~\ref{l:plane} can be applied with any output as $X$. Call an entry a \emph{singleton} in that output when its ray occurs just once.
+
+\begin{lemma}\label{l:mult}
+Suppose a ray of $X$ occurs on a set $S$ of size $1\le m<n$, with no further occurrences. For $j\in D$ let $P_j$ project onto the span of the $j$-vectors at $S$, and put
+\[
+ q_j(z)=\|P_jv_j(z)\|^2,\qquad
+ r_z=\sum_{j\in D}q_j(z),\qquad R=\{z:r_z=0\}.
+\]
+Then
+\begin{align}
+  w(n-m)&\le |R|\le(n-m)\left(1+\frac{(n-1)(b-1)}{b-1+tm}\right),\label{eq:multi}\\
+  |R|&\le n^2-m-d(n-1)m+\binom d2m(m-1).\label{eq:multi2}
+\end{align}
+If equality holds on the right of~\eqref{eq:multi}, all $q_j$ are zero-one valued, and $r_z$ is constant outside $S\cup R$.
+\end{lemma}
+\begin{proof}
+The $m$ occurrences lie in different rows. The $m$ vectors of coordinate $j$ there are orthonormal by product orthogonality. Thus $q_j(z)=\sum_{x\in S}p_j(x,z)$ lies in $[0,1]$ and is one on $S$. The repeated ray is orthogonal to the $X$-vectors outside $S\cup R$. On each of the $n-m$ rows missing the ray there are at least $w$ elements of $R$ by expansion. This proves the lower bound.
+
+By~\eqref{eq:mass}, for $i,j\in D$, $i\ne j$,
+\[
+   \sum_{z\notin S}q_j(z)=(n-1)m,\qquad
+   \sum_{z\notin S}q_i(z)q_j(z)=m^2-m .
+\]
+Using $q_j^2\le q_j$, we get
+\[
+  \sum_{z\notin S} r_z^2
+  \le d(n-1)m+d(d-1)m(m-1)=dm(b-1+tm).
+\]
+Here $b-1+tm=n-1+t(m-1)>0$. Since $\sum_{z\notin S}r_z=d(n-1)m>0$, there is at least one nonzero term. Cauchy--Schwarz on the $n^2-m-|R|$ nonzero terms gives
+\[
+  (d(n-1)m)^2\le (n^2-m-|R|)dm(b-1+tm).
+\]
+Rearrangement gives~\eqref{eq:multi}, including the stated equality conditions. Finally the two-term inclusion-exclusion bound
+\[
+ \one_{\{r_z>0\}}\ge \sum_j q_j(z)-\sum_{i<j}q_i(z)q_j(z)
+\]
+follows by taking independent events with probabilities $q_j(z)$. The probability of their union lies between the two sides. Summing off $S$ gives~\eqref{eq:multi2}.
+\end{proof}
+
+We use one more observation about a function on cells. If $v_x\perp v_y$ put
+\[
+           F(z)=\langle v_x,v_z\rangle\langle v_z,v_y\rangle.
+\]
+For every $j\in D$ and every cell $u$ we have
+\begin{equation}\label{eq:zerosum}
+                 \sum_z p_j(u,z)F(z)=0 .
+\end{equation}
+This is the product-basis expansion of the inner product between $v_x\otimes v_j(u)$ and $v_y\otimes v_j(u)$. If $F\ne0$, its support has at least $2d$ points. Indeed, take a nonzero real or imaginary part, changing its sign if necessary so that it takes a positive value. As $p_j(u,u)=1$, each positive point $u$ needs a negative point for every $j$ by~\eqref{eq:zerosum}. Those $d$ points are different by disjointness of the supports off the diagonal. Apply the same argument to a negative point.
+
+\paragraph{Full transversals in any order.}
+If one ray occurs $n$ times in $X$, its set $T$ of occurrences visits each row and column once. We call $T$ a full transversal. The vectors in any coordinate in $D$ are pairwise orthogonal on $T$ and hence form a basis. By Parseval in these bases, $\sum_{z\in T}a_x(z)=d$ for each $x\notin T$. Every $X$-vector off $T$ is orthogonal to the repeated ray by inspection of its row. If $x$ is a singleton and there are $s$ full transversals, then
+\begin{equation}\label{eq:fullcount}
+   s(n-d)+(n-1)w\le\sum_{z\ne x}(1-a_x(z))=(n-1)(n+1-d).
+\end{equation}
+Indeed, every full transversal contributes $n-d$ and they are disjoint. Each nonzero coefficient in the expansion of $v_x$ on a different row contributes one outside those transversals. All terms are nonnegative and the last identity follows from~\eqref{eq:mass}.
+
+\begin{proposition}\label{p:mult}
+For each of the following parameter sets, every ray of each square occurs either once or $n$ times. In a nonclassical square, at most $s_{\rm max}$ rays occur $n$ times.
+\[
+\begin{array}{c|rrrrrr}
+ n&t&d& b&\text{angle bound}& w & s_{\rm max}\\ \hline
+ 7&3&4&4& 2/3&3&2\\
+ 8&4&5&4& 1/2&4&0\\
+ 9&4&5&5& 3/4&3&3
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+The column headed ``angle bound'' gives the modulus bound in Lemma~\ref{l:angle}. For orders seven and eight the listed $w$ follows by summing squared moduli. For order nine, two nonzero terms would contradict Lemma~\ref{l:plane} since $9<2d$.
+
+Suppose $2\le m<n$. By~\eqref{eq:multi} we have
+\[
+                (w-1)(b-1+tm)\le(n-1)(b-1).
+\]
+This gives $m\le2,1,3$ at orders seven, eight and nine respectively. For $m=2$, the upper bound~\eqref{eq:multi2} is 11 at order seven and 19 at order nine. Both contradict the lower bound $w(n-m)$.
+
+\paragraph{The exceptional multiplicity three at order nine.}
+We must exclude $m=3$ at $n=9$. Both bounds in~\eqref{eq:multi} are then 18. Hence all $q_j$ are zero-one valued and $r_y=2$ outside $S\cup R$, since the total there is $5\cdot8\cdot3=120$ on 60 points. Every member $z$ of $R$ has $p_X(x,z)>0$ for $x\in S$, since the six rows missing $S$ each need at least three positions and exhaust $R$. In particular no row meeting $S$ can contain a point of $R$.
+
+Fix $x\in S$ and any $y\ne x$ on its row. Then $y$ is outside $S\cup R$ and $v_x\perp v_y$. There are three coordinates $j\in D$ for which $q_j(y)=0$. For each of them~\eqref{eq:mass} gives
+\begin{equation}\label{eq:three}
+                      \sum_{z\in R} p_X(x,z)p_j(y,z)=1 .
+\end{equation}
+Indeed, the first factor vanishes outside $S\cup R$, and the second on $S$.
+
+Each of the three sums has at least three positive terms. To see this, $R\cap S=\varnothing$, so the rays at $x$ and $z\in R$ are distinct. The angle bound makes the first factor at most $9/16$. The second is either one or at most $9/16$, by applying the same bound to the corresponding output, with classical coordinates immediate. Since $(9/16)(1+9/16)<1$, two terms could suffice only if both second factors were one. The two corresponding $X$-vectors would be orthogonal, since their $j$-rays agree. By~\eqref{eq:three} their span would contain $v_x$, violating Lemma~\ref{l:plane}.
+
+Since $y\notin R$, at each $z\in R$ at most one $p_j(y,z)$ is positive. Thus the three sets of contributing cells are disjoint, and the function $F$ of~\eqref{eq:zerosum} vanishes on all of them since $v_z\perp v_y$ there. It vanishes also off $R$, using $v_x\perp v_y$ on $S$. Thus its support has size at most $18-9=9<2d$ and $F=0$. This holds for every $y\ne x$ on the row of $x$. Expanding any $v_z$ with $z\in R$ on that row now makes it proportional to $v_x$, a contradiction.
+
+\paragraph{Full repetitions.}
+After the exclusions above, a nonclassical $X$ has a singleton. Applying~\eqref{eq:fullcount} gives $s\le2,0,4$ respectively. At order nine, $s=4$ forces exactly three nonzero coefficients for every singleton on every other row. Remove the four repeated rays. The transitions between the remaining five-dimensional row bases have both row and column weights three, by applying the same count in each direction. Every two rows meet, so by orthogonality they meet at least twice. Counting intersections by columns gives $5\binom32\ge2\binom52$, which is false.
+\end{proof}
+
+\section{Reduction to a single nonclassical square}\label{sec:reduce}
+
+Compare a fixed cell with any other grid row. In each output where it is a singleton it needs at least $w$ positions. Every other output needs at least one. All these supports are disjoint and avoid the cell's column. Consequently a cell that is a singleton in $a$ outputs satisfies
+\begin{equation}\label{eq:cost}
+                          t+a(w-1)\le n-1 .
+\end{equation}
+The same inequality applies at a cell where some rays are repeated if there is another row missing all $a$ rays in question. This gives a stronger bound on the size of a family when two or more outputs are nonclassical.
+
+\begin{proposition}\label{p:two}
+In a family of size $t$ and order $n$ put $b=n-t$ and $d=t+1$.
+If at least two outputs are nonclassical, then
+\[
+           2t^2\le(b+1)(b-2)^2.
+\]
+Under the same assumption of at least two nonclassical outputs, when $2d>n$ every common lower bound $w$ as in Section~\ref{sec:rep} satisfies $2w\le b+1$.
+\end{proposition}
+\begin{proof}
+Suppose $2d>n$. We can use $w=3$ in~\eqref{eq:multi} by Lemma~\ref{l:plane}. Since $t\ge b-1$, every ray of multiplicity $m<n$ satisfies
+\[
+                    m\le\frac{(b-1)(n-3)}{2t}\le\frac{n-3}{2}.
+\]
+Full transversals in different outputs intersect exactly once. Indeed the first gives an orthonormal basis in the second output. Every entry off the second transversal in that output is orthogonal to its ray, by inspection of its row. Hence exactly one basis member lies on that transversal.
+
+If two nonclassical outputs have $s_1,s_2$ full transversals, exactly $(n-s_1)(n-s_2)>0$ cells lie on none of them. At such a cell the two rays together occupy at most $n-3$ rows. A row missing both exists. Applying~\eqref{eq:cost} with $a=2$ gives $2w\le b+1$. We may take $w=\max\{3,t^2/(b-2)^2\}$ by Lemmas~\ref{l:plane} and~\ref{l:angle}. A real lower bound on the integer support suffices in~\eqref{eq:cost}. If $2d\le n$, then $t\le b-2$ already, so $2t^2\le2(b-2)^2\le(b+1)(b-2)^2$. This proves the inequality in all cases.
+\end{proof}
+
+\begin{corollary}\label{c:deficit}
+Let $c=1$ or $2$. In a family of size $t$ and order $n$ with at
+least $c$ nonclassical outputs,
+\[
+ t<n-c^{1/3}n^{2/3}+\tfrac23c^{2/3}n^{1/3}-1 .
+\]
+\end{corollary}
+\begin{proof}
+Write $b=n-t$. Theorem~\ref{t:bound} and Proposition~\ref{p:two} give
+\[
+ b\ge3,\qquad ct^2\le(b+c-1)(b-2)^2.
+\]
+Set $a=\sqrt c$, $s=\sqrt{b+c-1}$, $u=(an)^{1/3}$ and $y=u-a/3$.
+Since $b\ge3$ and $t\ge1$, we have $s>1$ and $n=b+t\ge4$.
+Thus $u>3/2$ and $y>1$, using $1\le a\le3/2$.
+Taking square roots and adding $ab$ gives
+\[
+   (y+a/3)^3=an\le s^3+as^2-(c+1)s-a(c-1).
+\]
+Use the identity
+\[
+ s^3-y^3=\tfrac32s(s^2-y^2)-\tfrac12(s-y)^2(s+2y).
+\]
+Collecting terms and dropping the last nonpositive term yields
+\[
+ (\tfrac32s+a)(s^2-y^2-8c/9)
+ \ge (1-c/3)s+(c/3)y-a(1-4c/27)>0 .
+\]
+Indeed, the first two terms sum to more than one, and
+$1-a(1-4c/27)=(1-2a/3)^2(1+a/3)\ge0$. Thus
+$b=s^2-c+1>u^2-2au/3+1$, as required.
+\end{proof}
+
+At orders seven and eight with the parameters of Proposition~\ref{p:mult}, $b=4$, $2d>n$ and $w\ge3$. Thus Proposition~\ref{p:two} rules out two nonclassical outputs.
+
+At order nine, \eqref{eq:cost} allows two singleton outputs at a cell. We use the geometry of the transitions, that is, the unitary matrices with entries $\langle v_z,v_{z'}\rangle$ between the bases on two grid rows. The weight of a row or column of a matrix means its number of nonzero entries.
+
+\begin{lemma}\label{l:three}
+Let every column of a unitary matrix have weight at least three. No column meets four rows of weight three in nonzero entries.
+\end{lemma}
+\begin{proof}
+Suppose four such rows contain a common position $a$. The four pairs of other positions, with repetitions allowed, intersect pairwise. Otherwise two rows would have exactly one common nonzero coordinate. A pairwise intersecting family of two-element sets either lies on three letters or has a common letter $b$. In the second case group the rows by their third letter. Rows from different groups have orthogonal nonzero projections on the coordinate plane $a,b$, since the third letters differ. Thus there are at most two groups. In either case the four rows lie on at most four letters. Four orthonormal vectors require at least four coordinates. Hence there are exactly four letters, and the rows span the corresponding four-dimensional coordinate space. No other row uses these four letters. The four columns have twelve entries in total and each has at least three. The common column $a$ has four entries, leaving eight for the other three columns, each of which needs three.
+\end{proof}
+
+\begin{lemma}\label{l:3regular}
+In a nine by nine unitary matrix with all row and column weights three, independent row and column permutations give three full blocks of order three.
+\end{lemma}
+\begin{proof}
+Fix a row with support $I$. Its intersections with all other rows have total size six, with each size zero, two or three. One intersection of size three forces another, since the remaining three cannot be accounted for by twos. Two intersections of size three give a whole block of order three. Otherwise three rows each meet $I$ in two positions, using each of its three pairs once by the column counts. Any two of these rows must share the same position outside $I$ to avoid a singleton intersection. This gives a block of size four. In either case the removed rows span the coordinate space on the removed columns, so the remaining submatrix is unitary with all weights three. Repetition partitions nine into threes and fours. Only three threes are possible.
+\end{proof}
+
+\begin{proposition}\label{p:reduce}
+For $(n,t)=(7,3),(8,4),(9,4)$ at most one output of a family of $t$ orthogonal quantum Latin squares can be nonclassical.
+\end{proposition}
+\begin{proof}
+It remains to consider order nine. Each nonclassical output has at least six singletons in each row by Proposition~\ref{p:mult}. By~\eqref{eq:cost}, at most two outputs are singletons at any cell. If there are three nonclassical outputs then every cell is a singleton in exactly two of them and each output has three full transversals. Two full transversals in different outputs intersect as in Proposition~\ref{p:two}. Their intersection would have at most one singleton among the three. Four nonclassical outputs are impossible by counting singletons in one row.
+
+Suppose then that exactly two outputs $X,Y$ are nonclassical. The other four coordinates are classical, including the row and column. Each can be labeled by its $n$ basis rays. The cell-to-label map for any two classical coordinates is bijective, by product orthogonality. Call cells sharing any classical label, including the row or column, \emph{collinear}. Every cell $x$ that is a singleton in both $X,Y$ meets the bound~\eqref{eq:cost} with equality. Consequently every other cell is nonorthogonal to $x$ in exactly one coordinate, by comparing $x$ to each other row and using the row label on its own row. In each other row the $X$ and $Y$ supports each have size three.
+
+Let $s_X,s_Y$ count the full transversals. There are $(9-s_X)(9-s_Y)\ge36$ simultaneous singletons by counting intersections of transversals. If both $s_X,s_Y$ were positive, take a cell on one full transversal of each. Its $X,Y$ entries are both orthogonal to the corresponding entries of every simultaneous singleton. Thus all simultaneous singletons would be collinear with this cell. There are only $4\cdot8=32$ such other cells. We may therefore take $s_X=0$.
+
+\paragraph{One output has repetitions.}
+Suppose $1\le s_Y\le3$. Choose a cell $y$ on a full transversal of $Y$. In each other row exactly six positions are noncollinear with $y$, since the three classical coordinates other than the row forbid distinct positions. At least $6-s_Y$ of those six positions are simultaneous singletons. If $s_Y=3$, one can choose a row with at least four such singletons. Indeed, the grid column through $y$ meets a different full transversal of $Y$ in a cell of another row. That row has at most two noncollinear positions on full transversals.
+
+Each of the four simultaneous singletons so obtained is orthogonal to $y$ in $Y$ and noncollinear with it. Thus it is nonorthogonal to $y$ in $X$. In the $X$ transition from the chosen row to the row of $y$ the four corresponding rows meet at the column of $y$. Each has weight three by equality in~\eqref{eq:cost} at the simultaneous singleton. Every column has weight at least three since $s_X=0$. This contradicts Lemma~\ref{l:three}.
+
+\paragraph{Both outputs have only singletons.}
+If $s_Y=0$, all $X$ transitions between grid rows have every weight three. Fix two rows. By Lemma~\ref{l:3regular} their bases share a decomposition into three mutually orthogonal three-spaces. Let $v$ be a vector from a third row. If it has just one nonzero coordinate in a block of the first basis, its projection there lies on a ray of that basis. This ray uses all three positions in the second basis of the block. The total weight of $v$ in the second basis is three, so $v$ lies in that block. It would have weight one in the first basis, a contradiction. Thus every block has weight zero, two or three in the first basis. Since the total is three, $v$ lies wholly in one block. All grid entries respect the same decomposition. Each row or column, being a basis, has three vectors in each summand. A vector in one summand has weight three on any other row and can use only the three positions in that summand. Thus vectors in the same summand from different rows cannot be orthogonal. Taking two such vectors in one column gives a contradiction.
+\end{proof}
+
+\section{Incidence matrices for the last square}\label{sec:rank}
+
+If all outputs except $X$ are classical, the $d=t+1$ coordinates in $D$ label the cells by an orthogonal array. In detail, the array consists of $n^2$ points with $d$ coordinates of $n$ values each. Every two coordinates give a bijection. A \emph{line} fixes one value of one coordinate. Lines fixing the same coordinate form a parallel class. A completion assigns a unit vector $v_z\in\CC^n$ to every point $z$ so that every line gives an orthonormal basis. This is equivalent to the original problem because on a line of any classical coordinate, pairwise product orthogonality with $X$ is precisely orthogonality of the $X$ entries. Two coordinates give the grid rows and columns. A \emph{species} is an equivalence class under coordinate permutations and independent permutations of the labels in each coordinate, with the point order immaterial. A relabeling induces a bijection of points carrying lines to lines.
+Transporting vectors along it therefore preserves completions,
+all inner products and the set of rays. Transversal partitions
+and disconnected pairs are carried to their counterparts.
+
+Write $D(x)$ for the points differing from $x$ in every classical coordinate. Two different points on a common line are collinear. For collinear $x,y$ put
+\[
+   B(x,y)=D(x)\cap D(y),\qquad
+   A(x,y)=(\one_{\{z\in H\}})_{H\ {\rm a\ line},\,z\in B(x,y)}.
+\]
+We have $|D(x)|=(n-1)(n+1-d)$ since $d$ lines through $x$ meet only at $x$. Each of the $d-1$ lines through $y$ other than the common line has $n-d+1$ points in $D(x)$. Indeed the lines through $x$ transverse to it remove $d-1$ distinct points, including $y$ on the common line. Hence
+\begin{equation}\label{eq:sizeB}
+                        |B(x,y)|=(n-d)(n-d+1).
+\end{equation}
+
+\begin{lemma}\label{l:inc}
+For a completion and collinear $x,y$, the function
+\[
+                   F(z)=\langle v_x,v_z\rangle\langle v_z,v_y\rangle
+\]
+vanishes outside $B(x,y)$ and its restriction belongs to $\ker_{\CC}A(x,y)$. If for some line $L$ the matrix $A(x,y)$ has full column rank for all distinct $x,y\in L$, every completion is classical.
+\end{lemma}
+\begin{proof}
+Any point outside $B(x,y)$ is collinear with $x$ or $y$, or is one of them. At least one factor vanishes. The sum of $F$ on any line is $\langle v_x,v_y\rangle=0$ by Parseval. If all the indicated kernels are zero, no $v_z$ has two nonzero components in the basis on $L$.
+\end{proof}
+
+\paragraph{Certificate and coverage.}
+The first three rows of Table~\ref{tab:ranks} give a full-rank certificate for orders seven through nine. For independent arguments at seven and eight see Section~\ref{sec:seven} and Theorem~\ref{t:strict}, respectively. For each certificate take the normalized first row as $L$. In five order-nine inputs this is the original sixth row, as specified in Section~\ref{sec:replay}. For each of its $\binom n2$ pairs, form the $dn$ by $|B|$ incidence matrix and perform elimination modulo five. Every column creates a pivot in every test. Thus a maximal minor is nonzero modulo five and therefore nonzero over $\CC$. This uses the integer entries of the matrix. No reduction of a complex vector is needed.
+
+\begin{table}[htbp]\centering
+\caption{Classical inputs and one-line rank tests. The last row is used in Section~\ref{sec:sw} and has a different test.}\label{tab:ranks}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$&$d$&Maximal&Extendible&Species&$|B|$&Full-rank tests\\
+\midrule
+7&4&5&2&7&12&147\\
+8&5&38&1&39&12&1\,092\\
+9&5&232&139&371&20&13\,356\\
+\midrule
+8&4&2\,127&38&2\,165&20&\textemdash\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The input representatives are normalized from the catalogue accompanying~\cite{EW}. The split in the table records whether a further \emph{classical} coordinate is possible. Only the total species counts are used for coverage. These are the paratopism counts for $d-2$ squares in~\cite[Table~6]{EW}. The equivalence in~\cite[\S2]{EW} permits arbitrary reorderings of the words, permutations of the $d$ coordinates including the row and column, and independent relabeling within each coordinate. This is precisely the species relation used here. For every input we test every two-coordinate projection for bijectivity. To distinguish inputs we assign each collinear pair $x,y$ the sorted list
+\[
+                     \bigl(|B(x,y)\cap H|:H\text{ a line}\bigr)^\uparrow .
+\]
+On each line sort the lists of its unordered pairs. Sort the resulting records of the lines within each parallel class, then sort the records of the parallel classes. All sorting uses lexicographic order. The result is unchanged by any permitted relabeling. At each $(n,d)$ all records are distinct. Thus our $N$ records represent at least $N$ species. The upper bound of $N$ in~\cite[Table~6]{EW} gives coverage. Only this direction of the published count is needed. The test on one line carries across each species because an equivalence sends lines to lines. The order-nine upper bound and the order-eight classification use this coverage. The exact maxima at seven and eight also have proofs independent of the catalogue.
+
+The supplement also gives the rows of an explicit nonzero minor
+for every pair. In \texttt{code/certificates/pivots.txt} each line
+begins with $n,d$ and the one-based record number. The remaining
+strings correspond to pairs on the first row in lexicographic
+order. Number lines by $ni+j$ for coordinate $i$ and value $j$,
+starting at zero. Encode these indices by the digits, uppercase
+letters and lowercase letters in that order. Each string gives
+the selected lines in order followed by one digit, the determinant
+modulo five. The columns use grid order on $B(x,y)$.
+The independent checker \texttt{code/minors.py} decodes the points,
+checks all two-coordinate projections and evaluates the indicated
+integer determinants by fraction-free elimination. At order nine
+their absolute values range from $1$ to $36$, with $3174$ equal to one in absolute value.
+All $14\,595$ determinants in the first three rows of
+Table~\ref{tab:ranks} are nonzero modulo five. Signature distinctness
+is a separate step of the verification in Section~\ref{sec:replay}.
+
+\begin{proof}[Upper bounds in Theorem~\ref{t:small}]
+By taking subfamilies it suffices to exclude nonclassical families of sizes $3,4,4$, respectively. At seven this follows directly from Section~\ref{sec:seven}. At eight it follows from Theorem~\ref{t:strict}, since four squares would require $16<16$. At nine, Proposition~\ref{p:reduce} makes the other three outputs classical. Their array is equivalent to one of the $371$ representatives by the cited bound and the separation tests. A relabeling transports the tested line and permutes the corresponding matrix rows and columns. The third row of Table~\ref{tab:ranks} and Lemma~\ref{l:inc} then force the fourth output to be classical as well. The separate checks in the first two rows use the published bounds of $7$ and $39$ species at orders seven and eight, respectively.
+\end{proof}
+
+\section{Completions of two classical squares at order eight}\label{sec:sw}
+
+We now have $n=8$ and $d=4$. The matrices $A(x,y)$ can have a nontrivial kernel. We determine what this allows by bounding the number of nonzero components in a line basis.
+
+\subsection{Excluding supports of size three and above}
+
+For collinear $x,y$ and any $z$ let $C_z(x,y)$ hold when $z\in B(x,y)$ and some kernel vector of $A(x,y)$ is nonzero at $z$. This is equivalent to deletion of column $z$ preserving rank. The ranks are the same over $\mathbb Q$ and $\CC$. By Lemma~\ref{l:inc}, two nonzero components of $v_z$ at $x,y$ in the basis on a line require $C_z(x,y)$.
+
+Start with all pairs $\{z,x\}$ where $x\in D(z)$. Call the current set of pairs $E$. Use both orientations of each pair and repeat the following deletion until no further change occurs.
+\begin{quote}
+Delete $\{z,x\}$ if some line $L$ through $x$ contains no $y\ne x$ with $\{z,y\}\in E$ and $C_z(x,y)$.
+\end{quote}
+This preserves every pair of distinct nonorthogonal rays. Indeed, such a pair is present initially. In the expansion of $v_z$ on any $L$ through $x$, the coefficient at $x$ is nonzero and cannot be the only nonzero coefficient. Every other nonzero coefficient is also at a ray different from that of $v_z$. Thus under the induction hypothesis there is an eligible $y$. This argument allows proportional vectors at other points. The resulting stable set is independent of the order of deletions. Indeed, a deletable pair remains deletable in any subset of the current
+edge set containing that pair. Thus each stage contains every stable subset of the initial set.
+
+For each $z,L$ form a graph on the $x\in L$ with $\{z,x\}\in E$, joining $x,y$ when $C_z(x,y)$ holds. Any support of size at least two is a clique. The calculation on the last row of Table~\ref{tab:ranks} gives the following totals.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Nullity of $A(x,y)$&0&1&2&3&4\\
+Unordered collinear pairs&1\,844\,243&91\,001&4\,492&99&5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The stable set $E$ is empty for $2155$ inputs. In \texttt{maxMOLS8.2.txt}, records $410,452$ have $128$ edges and records $924,944,2009$ have $64$ each. In \texttt{nmaxMOLS8.2.txt} the counts at records $8,15,16,18,36$ are $128,128,448,1120,576$, respectively. All record numbers start at one. No final graph contains a triangle. Thus every support on any line has size at most two.
+
+For reproducibility, the incidence matrix has twenty columns by~\eqref{eq:sizeB}. Every minor has absolute value at most $4^{10}$ by Hadamard's inequality, since each column has at most four ones. Thus all ranks, including those after column deletions, may be computed modulo the prime $10\,000\,019$. Over either field, some kernel vector is nonzero at $z$ precisely when deleting column $z$ leaves the rank unchanged. The two ranks agree with their respective rational values, so the modular test gives exactly the same set of positions. In reduced row echelon form the possible nonzero positions of kernel vectors are the free columns and the pivot columns whose rows have a nonzero entry in some free column.
+
+There is a shorter check for the structural conclusion alone. On some line retain just the pairs for which neither modulus two nor modulus five certifies full column rank. If these pairs are disjoint, Lemma~\ref{l:inc} puts every entry in one of the resulting coordinate planes or remaining coordinate axes. This shortcut works on $2145$ inputs. For the other twenty the deletion argument gives the required bound on support size.
+
+\subsection{From sparse transitions to changes of basis}
+
+In the argument using all lines, fix a grid row as a reference basis. In a second row, a vector using exactly two coordinates must occur in a full two by two block. Indeed, a second vector uses the first of those coordinates by column normalization of the transition matrix. Orthogonality forces it to use both and hence no other coordinate. Together they span the plane. Distinct pairs in the same row are thus disjoint. Two pairs occurring in different rows cannot share just one reference coordinate. A vector using the first pair would meet both members of the second block and have a nonzero component outside the block, contrary to the support bound on that second row.
+
+Each pair of coordinates that occurs defines a plane. Unpaired coordinates give the remaining axes. Every vector lies in one summand, including a one-coordinate vector whose axis is part of a plane defined in another row. On an arbitrary line the number in each summand is at most its dimension by orthogonality. Both totals are eight, so every plane contains two vectors and every remaining axis one. For the one-line shortcut use the successful line as the reference basis. Its disjoint pairs already give such a decomposition, and the same dimension count applies on every line. For a fixed plane join its sixteen points when collinear. Each vertex has four neighbors, one on each incident line. Adjacent rays are orthogonal. In a plane each ray has a unique orthogonal ray, so each connected component is bipartite, with the two rays alternating. If $U,V$ are the two parts of one component, its edge count is both $4|U|$ and $4|V|$. Thus the parts are equal in size, each of size at least four. A disconnected graph therefore consists of two copies of $K_{4,4}$, as in Figure~\ref{fig:sw}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},
+  point/.style={circle,draw=ink,line width=.65pt,fill=ink,minimum size=4pt,inner sep=0pt},
+  other/.style={rectangle,draw=accent,line width=.8pt,fill=white,minimum size=4pt,inner sep=0pt}]
+\foreach \x in {0,6.8}{
+  \begin{scope}[shift={(\x,0)}]
+    \foreach \i in {0,1,2,3}{
+      \foreach \j in {0,1,2,3}{
+         \draw[ink!52,line width=.4pt] (0,.44*\i)--(1.75,.44*\j);
+      }
+    }
+    \foreach \i in {0,1,2,3}{
+       \node[point] at (0,.44*\i){};
+       \node[other] at (1.75,.44*\i){};
+    }
+    \draw[->,ink!75] (2.24,.66)--(2.94,.66);
+    \fill[ink] (3.77,.35) circle (.025);
+  \end{scope}
+}
+\draw[->,ink,very thick] (3.77,.35)--(4.79,.35) node[right] {$u$};
+\draw[->,accent,very thick] (3.77,.35)--(3.77,1.37) node[above] {$v$};
+\draw[ink!25] (10.57,.35)--(11.59,.35) (10.57,.35)--(10.57,1.37);
+\draw[->,ink,very thick] (10.57,.35)--(11.48,.81) node[right] {$u'$};
+\draw[->,accent,very thick] (10.57,.35)--(10.11,1.26) node[above] {$v'$};
+\draw[ink!26] (5.8,-.25)--(5.8,1.64);
+\node at (2.45,-.4){First component};
+\node at (9.25,-.4){Second component};
+\end{tikzpicture}
+\caption{A switch on two transversals. Points of the first transversal are filled circles and points of the second are open squares. Each edge represents a line meeting the two classes. All eight points in each component use one pair of orthogonal rays. The two components may use different bases of the same plane.}\label{fig:sw}
+\end{figure}
+
+A plane retained by the shortcut need not actually mix coordinates.
+If its graph is connected, the bipartition already uses just one pair
+of orthogonal rays, and we leave it unchanged. The same applies if
+two components use the same unordered pair, even in opposite orders.
+Rays in different orthogonal summands cannot coincide.
+
+Otherwise, choose ordered orthonormal representatives of the two
+pairs, and let $U$ carry the first basis to the second. Apply $U^{-1}$
+on the second component only, retaining the individual cell phases.
+Doing this on every changed plane gives a classical completion.
+Applying $U$ on the corresponding component in each plane recovers
+the original vectors exactly. The eight classes of the classical
+completion are transversals, each meeting every line once. Hence an
+input with no classical completion has no quantum completion either. The planes that originally used four rays give a matching of eligible pairs of these classes. If there are $j$ such planes the original cardinality is $8+2j$, with $j$ bounded by the matching number. Thus a nonclassical completion requires a partition with a nonempty matching.
+
+Conversely, for two classes in a classical completion whose union has a disconnected collinearity graph, the graph is four-regular and bipartite on sixteen vertices, so it has exactly two $K_{4,4}$ components. Put an orthonormal basis with a different unordered pair of rays on one component of their plane, keeping the original basis on the other. On each line the two points in that plane are adjacent, hence in the same component. All lines remain bases. One can perform these changes simultaneously on any matching of eligible pairs of classes. Changing the ray pair adds exactly two rays, since sharing one ray forces sharing both. Relabeling preserves lines and hence carries the transversal classes, their $K_{4,4}$ components and the changes of basis to any array in the same species.
+
+\subsection{Counting the eligible partitions}
+
+Enumerate partitions for each of the $2165$ representatives, including those marked maximal. Generate transversals by choosing one point in each row, avoiding all labels chosen earlier. Partition by taking the first unused point and branching over transversals through it disjoint from all earlier classes. This counts every unordered partition once. For each partition, form the graph on its classes with the eligible pairs as edges. Compute its maximum matching size $\nu$ by either leaving the first vertex unmatched or pairing it with any neighbor and recursing on the remaining vertices.
+
+\begin{table}[htbp]\centering
+\caption{Partitions at order eight for a fixed input, counted without naming their eight classes. Indices start at one in the nonmaximal file \texttt{nmaxMOLS8.2.txt} of~\cite{EW}.}\label{tab:match}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Input&Partitions&$\nu=0$&$\nu=3$&$\nu=4$\\
+\midrule
+16&16&0&0&16\\
+18&824&60&0&764\\
+36&108&0&8&100\\
+Other $2162$ inputs&69&69&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The enumeration gives Table~\ref{tab:match}, with no other values of $\nu$. Among the ten arrays with $E\ne\varnothing$, five have no partition and therefore no completion of any kind. Of the other five, indices 8 and 15 in the nonmaximal file each have exactly one partition, with $\nu=0$, and the other three are listed separately in the table. Among all $2165$ representatives, $2127$ have no partition and
+hence no completion. Of the $38$ with a partition, $35$ admit only
+classical completions and three allow a change of basis.
+A partition with $\nu=4$ permits all four changes and any subset of them. Hence for each of the three exceptional species the possible
+cardinalities are exactly $8+2j$ for $0\le j\le4$. The partition
+counts concern classical completions without names for the eight
+classes, before any changes of basis. This proves Theorem~\ref{t:switch}.
+
+For reference, the next display gives representatives of the three exceptional species. Each pair of rows in the display represents two Latin squares. In each square, prepend the row \texttt{01234567} and complete the last row by the missing letter in each column.
+\begin{center}
+\begin{tabular}{@{}r@{\quad}llllll@{}}
+\toprule
+16&\texttt{10325476}&\texttt{23017654}&\texttt{32106745}&\texttt{45760132}&\texttt{54671023}&\texttt{67543201}\\
+&\texttt{23017654}&\texttt{45670123}&\texttt{67453210}&\texttt{76102345}&\texttt{10765432}&\texttt{54321076}\\
+\midrule
+18&\texttt{10325476}&\texttt{23017654}&\texttt{32106745}&\texttt{45760132}&\texttt{54671023}&\texttt{67543201}\\
+&\texttt{23017654}&\texttt{45760132}&\texttt{76452310}&\texttt{32106745}&\texttt{10325476}&\texttt{54671023}\\
+\midrule
+36&\texttt{10327654}&\texttt{25076143}&\texttt{36145072}&\texttt{43610725}&\texttt{54763210}&\texttt{67452301}\\
+&\texttt{36705412}&\texttt{10567234}&\texttt{63412705}&\texttt{72051346}&\texttt{45120673}&\texttt{54673120}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Explicit switches.}
+The following third squares exhibit a matching of size four on
+each input. Each group of eight digits is one row. The letters
+are ordered so that the matched pairs are $01,23,45,67$.
+\begin{center}\small
+\begin{tabular}{@{}l@{}}
+\toprule
+\begin{minipage}{0.995\linewidth}
+\begin{verbatim}
+16 02461375 57134620 64207513 31752046 20643157 75316402 13570264 46025731
+18 02463157 64205731 57136402 31750264 13572046 75314620 20641375 46027513
+36 02435617 46071253 13524706 57160342 21607534 74352061 30716425 65243170
+\end{verbatim}
+\end{minipage}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each pair the sixteen positions split into two components of
+eight under collinearity in the input array. To obtain $8+2j$ rays,
+choose the first $j$ pairs. On the component containing the first
+position of a chosen pair in grid order, replace $e_a,e_b$ by
+$(e_a+e_b)/\sqrt2,(e_a-e_b)/\sqrt2$, respectively, for the two
+letters $a<b$. The four pairs have disjoint supports. This realizes
+each claimed cardinality without searching for a partition.
+
+\section{Constructions}\label{sec:lower}
+
+\begin{proposition}\label{p:lower}
+For a prime power $q\ge4$ we have $M(q)\ge\lfloor q/2\rfloor-1$. When $q$ is even the nonclassical output may have any of the cardinalities $q+2,q+4,\ldots,2q$. When $q$ is odd it can have cardinality $q^2$.
+\end{proposition}
+\begin{proof}
+\emph{Even order.}
+Take the $q^2$ points $(x,y)$ of $\FF_q^2$ and a nonzero $\FF_2$-linear functional $f:\FF_q\to\FF_2$. Use the $q/2$ coordinates $y+ax$ for $a\in\ker f$. Any two give a bijection. Take two as the grid coordinates and the rest as classical outputs. The vectors $e_x$ of a fixed orthonormal basis give a classical completion.
+
+Partition the indices into pairs $\{x,x+1\}$. In any nonempty selection of the pairs change the two basis vectors on the points with $f(y)=1$ to
+\[
+             (e_x+e_{x+1})/\sqrt2,\qquad(e_x-e_{x+1})/\sqrt2 ,
+\]
+using a fixed ordering for each pair. A line $y+ax=b$ contains one point for each $x$. The two second coordinates for a pair differ by $a$ and therefore have the same value of $f$. Thus the line still carries an orthonormal basis. Both bits occur for each $x$. Changing $j$ pairs gives $q+2j$ rays and the family has $q/2-1$ outputs. This realizes equality in Lemma~\ref{l:plane}. For $q=8$ take $\FF_8=\FF_2[z]/(z^3+z+1)$ and $\ker f=\Span_{\FF_2}(1,z)$. The line invariant of Section~\ref{sec:rank} identifies the four-coordinate input as input 18 of Table~\ref{tab:match}.
+
+\smallskip\noindent\emph{Odd order.}
+Ball and Simoens~\cite[Corollary~7]{BSlarge} give this lower bound. We use a form of their construction with two sets of frequencies. Let $U$ be the nonzero squares of $\FF_q$ and choose a nontrivial additive character $\psi$ of $\FF_q$. At $(x,y)\in\FF_q^2$ put
+\[
+ v_{x,y}(k)=q^{-1/2}
+ \begin{cases}
+   \psi(yk),& k\in U,\\
+   \psi(xk),& k\notin U.
+ \end{cases}
+\]
+Use the $(q-1)/2$ classical coordinates $y-ax$ for $a\in U$. Any two determine the point. For distinct points on one line let $u\ne0$ be the difference of their first coordinates. Their second coordinates differ by $au$. Their inner product, up to conjugation, is
+\[
+ \frac1q\left(\sum_{k\in U}\psi(uak)+\sum_{k\notin U}\psi(uk)\right)
+ =\frac1q\sum_{k\in\FF_q}\psi(uk)=0,
+\]
+since multiplication by $a$ permutes $U$. Every line gives a basis.
+
+The zero coordinate fixes the common phase. If two rays agree, the character with coefficient $y-y'$ is trivial on $U$ and the one with coefficient $x-x'$ is trivial on the nonsquares. Adjoin zero to each set. Every field element is a difference of squares by
+\[
+ s=\big((s+1)/2\big)^2-\big((s-1)/2\big)^2 .
+\]
+Multiplication by any nonsquare gives the same difference property for the other set. Thus both characters are trivial everywhere. Since $\psi$ is nontrivial, $x=x'$ and $y=y'$. This gives $q^2$ rays. Using two classical coordinates for the grid leaves $(q-5)/2$ classical outputs and the one nonclassical output, a total of $(q-3)/2$.
+\end{proof}
+
+\begin{proof}[Lower bounds in Theorem~\ref{t:small}]
+Apply Proposition~\ref{p:lower} with $q=7,8,9$.
+\end{proof}
+
+\section{Rounding the bound and excluding equality}\label{sec:strict}
+
+The angle argument counts positions available to one vector. Counting the positions shared by two vectors sharpens the real bound
+whenever $b=n-t$ is not a square. The resulting integer bounds can
+still agree, as they do for $b=5$. At a square we exclude equality by binary rank at order eight and by eigenvalue multiplicities in all larger cases.
+
+\begin{theorem}\label{t:strict}
+In a nonclassical family put $b=n-t$ and $q=\lfloor\sqrt b\rfloor$. By Theorem~\ref{t:bound}, $b\ge3$. Then
+\[
+  \frac{t}{b-2}\le\max\left\{q,\frac{b-1}{q}-1\right\},
+       \qquad t^2<b(b-2)^2.
+\]
+Both assertions hold independently of the finite classifications.
+\end{theorem}
+
+For integer $t$ this gives
+\[
+ t\le
+ \begin{cases}
+ q(b-2)-1,& b=q^2,\\
+ \max\{q(b-2),\lfloor (b-1-q)(b-2)/q\rfloor\},& b\ne q^2 .
+ \end{cases}
+\]
+
+\begin{proof}
+Use a nonclassical output $X$ and the notation of Section~\ref{sec:angle}. First let $x,y$ be distinct cells with nonorthogonal $X$-vectors, allowing equal rays. Let $B_{xy}$ consist of the cells $z\ne x,y$ with $a_x(z)=a_y(z)=0$. Then
+\begin{equation}\label{eq:common}
+ |B_{xy}|\le n^2-2-2d(n-1)+d(d-1)=(n-2)+(b-1)(b-2).
+\end{equation}
+Indeed, off $x,y$ the indicator of $B_{xy}$ is bounded above by
+\[
+  1-a_x(z)-a_y(z)+
+  \sum_{\substack{i,j\in D\\ i\ne j}} p_i(x,z)p_j(y,z).
+\]
+If one weight vanishes the inequality follows from the other being at most one. If both weights are positive they come from unique coordinates. For different coordinates the expression is the product of the complements. For the same coordinate, Bessel's inequality gives $a_x(z)+a_y(z)\le1$ because its vectors at $x,y$ are orthogonal. Summing and using~\eqref{eq:mass} proves~\eqref{eq:common}.
+
+\paragraph{Rounding.}
+The first entry of the maximum suffices unless $t>q(b-2)$. Assume this strict inequality. By Theorem~\ref{t:bound}, $b$ cannot be a square. If $b=3$ then $t>1$ and $t^2\le3$ are incompatible. Thus $b\ge5$ and $q\ge2$. By Lemma~\ref{l:angle}, every missing row requires at least $w=q^2+1$ positions. Every nonfull ray has multiplicity
+\[
+ m\le\frac{(b-1)(n-w)}{t(w-1)}<\frac{2n}{t}<4
+\]
+by~\eqref{eq:multi}, since $b\le q^2+2q\le2q^2$ and $t>2(b-2)\ge b$. If $m\ge2$, take two occurrences for $x,y$. The $n-m$ missing rows require at least $w$ elements of $B_{xy}$ each. The other $m-2$ occurrences belong to $B_{xy}$ as well. By~\eqref{eq:common},
+\[
+         n-m\le\frac{(b-1)(b-2)}{w-1}<2(b-2),
+\]
+whereas $m\le3$ and $t\ge2(b-2)+1$ imply $n-m=t+b-m\ge3b-6\ge2(b-2)$. This contradiction shows that all nonfull rays are singletons.
+
+Among the finitely many distinct rays of $X$ some two are nonorthogonal since there are more than $n$. Choose a pair of maximum overlap $c>0$ at $x,y$. Neither ray is full, so both are singletons. The cells lie on different rows by orthogonality within a row. Expand their inner product on each of the other $n-2$ rows. Every contributing point belongs to $B_{xy}$, and every term has modulus at most $c^2$. The number of terms is at least $1/c\ge t/(b-2)>q$, hence at least $q+1$. Thus $q(n-2)\le(b-1)(b-2)$ by~\eqref{eq:common}. This is the first assertion. For $b$ between consecutive squares both entries of the maximum are strictly below $\sqrt b$. Indeed $(\sqrt b-q)\sqrt b<q+1$, which gives $b-1-q<q\sqrt b$.
+
+\paragraph{Structure at a square.}
+Suppose $t=(b-2)\sqrt b$. Then $\sqrt b=t/(b-2)$ is rational, so $b=q^2$ for an integer $q\ge2$ and $n=q^3+q^2-2q$. In particular $(b-1)(b-2)=(q-1)(n-2)$. Lemma~\ref{l:angle} requires $w=b$ positions on every missing row, so~\eqref{eq:multi} gives $m\le1$ for every nonfull ray. There is such a ray since $X$ is nonclassical. For a singleton $x$ the entire sum $\sum_{z\ne x}(1-a_x(z))=(n-1)b$ is needed for the $n-1$ other rows. A full transversal would require $b-1$ additional units by~\eqref{eq:fullcount}. Hence all rays in $X$ are singletons. Since the budget is exhausted at every $x$, we have $a_x(z)\in\{0,1\}$ off $x$. By disjointness the same holds for each $p_j(x,z)$ with $j\in D$. In each such coordinate any two rays are equal or orthogonal, so the coordinate is classical.
+
+As in Section~\ref{sec:rank}, the classical labels form an orthogonal array, and the $X$-vectors on any classical line give a basis. Write $x\sim y$ if $x,y$ differ in all $d$ coordinates, and let $D_x$ be the set of such $y$. For all distinct $x,y$ put $B_{xy}=D_x\cap D_y$, extending the previous notation. Write $R_z=v_zv_z^*$ and $M(S)=\sum_{z\in S}R_z$. Every vector uses all $b$ available positions on each other row with modulus $1/q$. Thus adjacency is precisely nonorthogonality at distinct cells. Removing the $d$ line bases through $x$ from the full frame and correcting the count at $x$ gives
+\begin{equation}\label{eq:adjacent}
+                M(D_x)=(b-1)I+tR_x .
+\end{equation}
+
+For $x\sim y$, equality holds in~\eqref{eq:common} since all other coordinates are classical, and $|B_{xy}|=q(n-2)$. Now
+\[
+    \sum_{z\in B_{xy}}\ip{v_x}{v_z}\ip{v_z}{v_y}
+               =(n-2)\ip{v_x}{v_y}.
+\]
+Each summand has modulus $1/q^2$. Equality in the triangle inequality gives it the phase of $\ip{v_x}{v_y}$. On every triangle $x,z,y$ this gives
+\[
+       \ip{v_x}{v_z}\ip{v_z}{v_y}=q^{-1}\ip{v_x}{v_y}.
+\]
+Now take any distinct $x,y$, adjacent or orthogonal. Whenever
+$z,z'\in B_{xy}$ are adjacent, the triangles at $x$ and $y$ yield
+\begin{align*}
+ \ip{v_x}{v_{z'}}\ip{v_{z'}}{v_y}
+ &=q^2\ip{v_x}{v_z}\ip{v_z}{v_{z'}}\ip{v_{z'}}{v_z}\ip{v_z}{v_y}\\
+ &=\ip{v_x}{v_z}\ip{v_z}{v_y}.
+\end{align*}
+
+\paragraph{The operator for an orthogonal pair.}
+Let $x,y$ be distinct with $v_x\perp v_y$. They share one classical line. Off that line their other $d-1$ lines meet in $(d-1)(d-2)$ points, one per ordered pair of different directions. Thus $B=B_{xy}$ has size
+\[
+      m=n^2-n-2(d-1)(n-1)+(d-1)(d-2)=b(b-1).
+\]
+For $z\in B$, evaluate $\ip{v_x}{M(D_z)v_y}$. A summand contributes precisely on $D_z\cap B$. By the phase rule on the two triangles and the equal moduli it equals $\ip{v_x}{v_z}\ip{v_z}{v_y}$. By~\eqref{eq:adjacent} their sum is $t$ times this nonzero number. Thus each $z\in B$ has exactly $t$ neighbors in $B$. Consequently
+\[
+   \tr(M(B)^2)=m(1+t/b)=n(b-1)
+   =2(b-1)^2+\frac{(m-2(b-1))^2}{n-2}.
+\]
+The rightmost expression bounds the squared Hilbert--Schmidt norm from below. In an orthonormal basis starting with $v_x,v_y$, the first two diagonal entries are $m/b=b-1$. The others sum to $m-2(b-1)$. Equality forces all off-diagonal entries to vanish and all remaining diagonal entries to equal $q-1$. Thus
+\begin{equation}\label{eq:ortho}
+ M(B_{xy})=(q-1)I+(b-q)(R_x+R_y).
+\end{equation}
+
+\paragraph{Order eight.}
+First let $q=2$, so $n=8$ and $t=4$. For an orthogonal pair $x,y$ put
+$F(z)=\ip{v_x}{v_z}\ip{v_z}{v_y}$ on $B_{xy}$. Its values have modulus $1/4$ and sum to zero by the full frame identity. The triangle rule at $x$ and at $y$ gives $F(z)=F(z')$ whenever $z,z'\in B_{xy}$ are adjacent. Each connected component contains at least five vertices since every vertex has four neighbors. One component would make $F$ constant and nonzero, contradicting its zero sum. Three would need at least fifteen vertices. Since $|B_{xy}|=12$, there are exactly two components. The moduli agree, so each component has six vertices and the two values are opposite.
+
+Fix any classical line $L$. For $z$ outside $L$ let $S_z\subset L$ be the support of $v_z$ in the basis on $L$. It has size four since all nonzero coefficients have modulus $1/2$. Any two such supports have even intersection. Indeed, expand $\ip{v_z}{v_w}$ on $L$. For adjacent $z,w$ every nonzero term has modulus $1/4$ and the phase of the inner product, so there are exactly two terms. For orthogonal $z,w$ the terms on $L\cap B_{zw}$ belong to an opposite pair of values and sum to zero, so the two multiplicities agree.
+
+Distinct supports other than complements therefore meet in two points. Replacing a support by its sign vector ($+1$ on it and $-1$ elsewhere) gives, up to sign, orthogonal vectors in a real space of dimension seven, the hyperplane of coordinate sum zero. Thus at most fourteen supports occur. Cells with identical support cannot be adjacent since the intersection has size four. Their vectors are therefore orthogonal, so each support occurs at most four times. The $56$ cells outside $L$ force equality in both counts.
+
+On a transverse line meeting $L$ at $a$, the seven external supports lie in $L\setminus\{a\}$. Each point of this seven-set occurs four times by Parseval on the transverse line. Fix one of the supports. Its intersections with the seven supports, counted with multiplicity, have total size $16$. Its intersection with itself has size four. Any two four-subsets of a seven-set intersect, so every other intersection has even size at least two. Thus all six others have size two. In particular no support repeats on a transverse line.
+
+The four cells with a given support are pairwise orthogonal and hence pairwise collinear. No joining line is transverse to $L$, so all four cells lie on the unique parallel through the first. Their vectors span the coordinate space on the support, so the four other cells on that parallel line use the complementary support. The line $L$ was arbitrary. Between any two parallel lines, including any two columns, the adjacency matrix thus consists, after ordering, of two disjoint $4$ by $4$ all-one blocks with zeros elsewhere.
+
+Take $L$ to be row zero and choose a line $T$ in a direction other than rows and columns. Label rows and columns so that $T$ is the diagonal, with $L\cap T=(0,0)$. Form the binary matrix
+\[
+           A_{ij}=\mathbf 1_{\{(i,i)\sim(0,j)\}}\qquad(0\le i,j\le7).
+\]
+Its first row, first column and diagonal vanish. For distinct nonzero $i,j$ compare the two points $(0,i),(i,i)$ in column $i$ with $(0,j),(j,j)$ in column $j$. Two opposite corners of this adjacency submatrix are zero, by $L$ and $T$. By the two-block description, each adjacency entry compares two binary labels for equality. Every two by two submatrix therefore has even sum, so $A_{ji}=A_{ij}$. Thus $A$ is symmetric with zero diagonal, so is alternating over $\mathbb F_2$.
+
+The rows are distinct by the transverse-line argument on $T$. Eight distinct rows require binary rank at least three. Removing the zero first column preserves the rank. Even support intersections put the row space $W$ inside $W^\perp$ in seven positions. The dot product is nondegenerate, so $2\dim W\le7$. This contradicts the even rank of an alternating matrix over $\mathbb F_2$, obtained by successively splitting off nonsingular two-dimensional summands.
+
+\paragraph{The operator for an adjacent pair.}
+It remains to consider $q>2$. Fix $x\sim x'$, writing $u=v_x$ and $u'=v_{x'}$, with phases chosen so that $\ip{u}{u'}=1/q$. Set $H=M(B_{xx'})$. Every common neighbor $z$ satisfies $\ip{u}{v_z}\ip{v_z}{u'}=q^{-2}=|\ip{u}{v_z}|^2$ by the phase rule, hence $\ip{v_z}{u'}=\ip{v_z}{u}$. Hence $H(u-u')=0$. By~\eqref{eq:adjacent},
+\[
+            Hu=M(D_{x'})u-u=(b-2)(u+u'),
+\]
+since every point of $D_{x'}$ outside $B_{xx'}$ except $x$ has vector perpendicular to $u$. Thus $H$ has eigenvalue $2(b-2)$ at $u+u'$ and preserves $E=\Span(u,u')^\perp$.
+
+For $y\in D_{x'}\setminus(B_{xx'}\cup\{x\})$, choose $\ip{u'}{v_y}=1/q$. Then $v_y\perp u$. In $Hv_y$ only $z\in D_x\cap D_{x'}\cap D_y$ contribute, and there $\ip{v_z}{v_y}=\ip{v_z}{u'}$ by the phase rule. Conversely in $M(B_{xy})u'$ only this same intersection and $x'$ contribute. By~\eqref{eq:ortho},
+\[
+              Hv_y=M(B_{xy})u'-u'=(q-2)u'+(q-1)(u+v_y).
+\]
+The projection of each such $v_y$ onto $E$ therefore belongs to the $(q-1)$-eigenspace. The sum of their projectors compressed to $E$ is $(b-1)I_E-H|_E$ by~\eqref{eq:adjacent}. Its range lies in that eigenspace. Hence the only other possible eigenvalue of $H|_E$ is $b-1$. Since $\tr H=q(n-2)$, its multiplicity would have to be
+\[
+     \frac{q(n-2)-2(b-2)-(q-1)(n-2)}{b-q}
+           =q-\frac2q .
+\]
+This is not an integer for $q>2$.
+\end{proof}
+
+\section{Order seven without a catalogue}\label{sec:seven}
+
+We now prove $M(7)\le2$ directly. Combined with Theorem~\ref{t:strict}, it proves that $n-4$ squares force classicality for every $n\ge7$ without any enumeration.
+
+Suppose $n=7$, $t=3$ and $X$ is nonclassical. By Propositions~\ref{p:mult} and~\ref{p:reduce}, the four other coordinates are classical and all rays in $X$ are singletons except for $s\le2$ full transversals. By product orthogonality the $X$-vectors on every classical line form a basis. Delete the full rays from two different grid rows. The two remaining bases of their common orthogonal complement have a unitary transition matrix of order $k=7-s$. Each row and column has weight three or four. Indeed the angle bound is $2/3$, and three transverse lines forbid three positions in the original grid row. Two matrix rows or two matrix columns cannot meet in exactly one nonzero entry.
+
+\paragraph{A forbidden block.}
+Three matrix rows cannot have the same triple as support. They would span its coordinate space and give an isolated full block. Its two bases of this three-space would have any three vectors independent, since each basis vector has all three components nonzero in the other basis. Fix a unit vector $u$ in that space and give point $z$ weight $|\ip{u}{v_z}|^2$. The total over the four lines through each of the six points, with multiplicity, is $24$ by Parseval. The six centers contribute $4\cdot2$ as centers. Any point of positive weight has nonzero projection to the three-space, so it is perpendicular to at most two of the six vectors. It contributes as a noncentral point at most twice by collinearity, even if it is itself one of the six centers. The total is thus at most $8+2\cdot7$, a contradiction.
+
+\paragraph{Excluding triples.}
+If $s=2$, the last count in Proposition~\ref{p:mult} leaves only $24-3s=18$ positions for every singleton on the other six rows. All weights are three. On five letters any two triples meet and thus must meet at least twice. Counting by columns gives the contradiction $5\binom32<2\binom52$. If $s=1$, every transition has at least three rows of weight three. Indeed, the deleted point in the second grid row is noncollinear with four points of the first. One of them is the deleted point there, by the transversal property. For each of the other three the deletion removes one of four available positions. This holds in either orientation of the two grid rows.
+
+Let $k=6$ or $7$, and suppose some transition has a row or column of weight three; we derive a contradiction. Call the column positions letters. By exchanging the two grid rows if necessary, a matrix row has support a triple $I$, with complement $J$. A row lies inside a set if supported there, and is mixed if it meets both sets. Let $h$ rows meet $I$. The original row contributes three to the total weight of the columns in $I$. Every other row meeting $I$ contributes at least two, since it cannot meet the original row just once. Therefore
+\[
+                        3+2(h-1)\le12,\qquad h\le5 .
+\]
+If a mixed row uses only one letter of $J$, every row inside $J$ avoids that letter. There are at least $k-5$ such rows. This is impossible for $k=6$. For $k=7$ they all have support the same triple $K$ in $J$. Three would give a forbidden block, so there are exactly two. Every other nonzero projection on $K$ lies on one ray. This orthogonal-complement ray in $\CC^K$ must use all three letters, since a missing letter would give a column of weight two. Yet each mixed row uses at most two letters of $J$, as it already uses at least two of $I$. Thus only the two rows inside $J$ meet $K$, again contradicting the column weights.
+
+Thus mixed rows use two letters on each side. There must be a mixed row, since otherwise $I$ gives a forbidden block. Only one row lies inside $I$, since two would again force all remaining nonzero projections there to use three letters. At least two rows lie inside $J$. For $k=7$ use the bound $k-5$. For $k=6$ at least three rows have weight three, none is mixed and at most one lies inside $I$. Each such row meets the $J$-pair of every mixed row since $|J|\le4$, so it must contain both letters. Each $J$-letter used by a mixed row therefore occurs in at most two mixed rows. Suppose a mixed row uses $y\in J$ and the $I$-pair $\{a,b\}$. Columns $y,a$ can meet only in mixed rows and must meet again by orthogonality. The same holds for $y,b$. The second row on $y$ is therefore forced to have the same $I$-pair. All three $I$-pairs occur in the original row, so each must occur again. Only mixed rows can supply these occurrences. They would require three disjoint pairs in $J$, which is impossible. Hence no transition has a row or column of weight three.
+
+\paragraph{The four-term case.}
+The intersection count excluded $s=2$, and $s=1$ would force a triple. Thus $s=0$, $k=7$ and all weights are four. Each row meets each other row twice, since it meets all six at least twice with total intersection $4\cdot3$. The same holds for columns. In particular two columns in a given row meet in exactly one further row. In a full two by two rectangle opposite corners have equal modulus. Indeed, writing the moduli by rows as $u,v$ and $w,t'$, row and column orthogonality give $uw=vt'$ and $uv=wt'$. For a row $R$ on $a,b,c,d$, write $R_{ij}$ for the other row using $i,j$. The rows $R_{ac},R_{bd}$ have disjoint intersections with $R$, so both their common letters are outside $R$. The row $R_{cd}$ uses two of the three letters outside $R$, hence at least one of the common letters, say $e$. Successive opposite corners
+\[
+  (R,a),\quad (R_{ac},c),\quad (R_{cd},e),\quad (R_{bd},d),\quad (R,b)
+\]
+give equal moduli. This holds for every pair of grid rows. Since all four available positions are used, every noncollinear pair has overlap of modulus $1/2$.
+
+For such a pair $x,y$ there are $49-2\cdot25+4\cdot3=11$ points noncollinear with both. On each of the five grid rows missing $x,y$, the terms
+$\ip{v_x}{v_z}\ip{v_z}{v_y}/\ip{v_x}{v_y}$
+sum to one, each nonzero term having modulus $1/2$. Each row needs at least two terms. Thus the eleven points split into four pairs and one triple, and both terms on a pair equal $1/2$ by equality in the triangle inequality. The same holds for grid columns. At least two points of the row triple are in column pairs, forcing its third term to vanish. This contradiction proves the assertion.
+
+\section{Further directions}
+
+At orders seven and eight, and at nine under the species bound in Theorem~\ref{t:small}, the maximum equals $\lfloor n/2\rfloor-1$. The preceding order behaves differently, with $M(6)=1$~\cite[Table~2]{BSlarge}. For any $n$, if an entry has precisely two nonzero components in a grid line basis, Lemma~\ref{l:plane} already gives $t\le n/2-1$. Thus a larger family would have to avoid all such two-term expansions in every output. The obstruction in Section~\ref{sec:rank} identifies a second constraint when there is just one nonclassical output. One way to extend the test to several nonclassical outputs is to use the weighted identities~\eqref{eq:zerosum} in place of line incidence.
+
+\section{Reproducing the finite checks}\label{sec:replay}
+
+Run the following commands in the verification package, with Python 3.10 or later. No third-party Python packages are needed.
+\begin{verbatim}
+python3 -IB verify.py rank
+python3 -IB verify.py all --cross
+python3 -IB code/printed.py
+python3 -IB verify.py closure
+\end{verbatim}
+The first command checks the two-coordinate projections, the
+distinctness of the species invariants and all $14\,595$ rank tests
+in the first three rows of Table~\ref{tab:ranks}. It checks the
+supplied minors as well. The maximal and extendible columns use
+a test for a partition into transversals, independent of the file
+labels. The second command includes the first. Its \texttt{all} mode
+disables the one-line shortcut in Python for all $2165$ inputs
+and runs the order-eight classification with rational checks where
+binary rank does not suffice. The output in \texttt{verification/full.log}
+records \texttt{Full enumeration: True}. The shorter
+\texttt{classification.log} uses the shortcut on $2145$ inputs.
+Both modes include the partition counts. The flag \texttt{--cross}
+adds the complete alternative calculation in GNU C++17. Its prime $10\,000\,019$ exceeds $5^{10}$, sufficient even
+for the five-coordinate cases by the same minor bound as in
+Section~\ref{sec:sw}. Both programs check distinctness also for
+the $2165$ four-coordinate inputs. They share the normalized records
+and mathematical reduction, including the pruning rule.
+The package also checks the explicit constructions at small prime
+powers and rejects deliberately damaged inputs. The third command
+reads the displayed order-eight squares, constructs all fifteen
+examples and checks $13\,440$ inner products in integer coordinates
+before normalization. An additional numerical test,
+\texttt{python3 -IB code/boundary.py}, checks Corollary~\ref{c:deficit}
+at the largest integer $t$ satisfying the two scalar hypotheses
+for each $c=1,2$ and $10\,015$ choices of $n$. These scalar tests
+do not assert the existence of families of those sizes.
+
+The last command checks consistency of the two order-eight catalogues.
+The $1017$ partitions give five-coordinate arrays representing all
+$39$ species in the larger-coordinate file. The $195$ single-coordinate
+deletions on those $39$ inputs give exactly the $38$ extendible
+four-coordinate species. In each case we verify the coordinate and
+letter permutations explicitly. Given the bound of $39$ species,
+this exhausts the classically extendible inputs, since any extension
+has an added coordinate which can be deleted. Excluding quantum
+completions on all other inputs still uses the four-coordinate census.
+
+\paragraph{Formal statements.}
+Run \texttt{lake exe cache get} and \texttt{python3 -IB check.py}
+in \texttt{formal} with Lean~4.37.0 and Mathlib (tag \texttt{v4.37.0}, commit \texttt{b19a33d}). The checker
+verifies the dependency revisions, inspects the axiom lists of
+738 declarations and replays all 123 project modules with \texttt{leanchecker}.
+The only permitted axioms are propositional extensionality, classical
+choice and quotient soundness.
+
+Within \texttt{Nonclassical}, names ending in \texttt{\_check}
+are in the subnamespace \texttt{Checks}. The general bounds
+are \texttt{upper}, \texttt{problem16}, \texttt{deficit} and
+\texttt{t\_strict}. In Corollary~\ref{c:deficit}, \texttt{deficit} uses
+$u=(\sqrt c\,n)^{1/3}$ and \texttt{deficit\_check} gives the
+displayed bound using row and product bases.
+The declarations \texttt{p\_lower}, \texttt{seven\_maximum} and
+\texttt{eight\_maximum} give the prime-power constructions and
+the two exact values without census assumptions.
+The files \texttt{EightMaximumChecks.lean} and \texttt{LowerChecks.lean}
+restate the maxima for sets of squares, counting one-dimensional spans.
+
+At nine, \texttt{nine\_maximum\_of\_catalogue} and
+\texttt{nine\_maximum\_check} use the bound of $371$ species.
+In the latter, \texttt{legal} and \texttt{different} correspond to
+the projection and signature checks of \texttt{arrays.py} on those
+$371$ records. The hypothesis \texttt{tests} uses \texttt{OnLine} with
+coordinate and label zero. Both \texttt{rank.py} and the minors verify
+\texttt{FullRank} modulo five. The declaration \texttt{catalogue\_check}
+in \texttt{IncidenceChecks.lean} expresses the tests via bijections and
+a trivial kernel. Numerical checks are external to Lean.
+
+At eight, \texttt{bases\_check} assumes a completion with at most
+two nonzero coefficients on each line. Given a valid representative
+and its support test, \texttt{representative\_bases\_check} proves the
+decomposition for all relabelings. For prescribed companions on a
+tested array, \texttt{fixed\_spectrum\_check} restates
+\texttt{fixed\_spectrum} of \texttt{FixedCompanions.lean}.
+The condition is $q=8+2j$ and a matching of size at least $j$ in
+some partition. For arbitrary relabelings \texttt{representative\_check}
+tests the matching on the representative. The program finds three
+records with nonempty matchings, each attaining size four.
+Then \texttt{species\_spectrum\_check} gives the five cardinalities for
+any prescribed pair in each species, independently of the census.
+
+For valid tested records with distinct signatures, \texttt{record\_map\_check}
+maps the positive records injectively to species admitting more than
+eight rays. Only surjectivity requires a species bound.
+With it, \texttt{count\_check} gives the count and
+\texttt{family\_spectrum\_check} gives the union of spectra.
+
+\paragraph{Catalogue records.}
+Each record consists of $d-2$ strings of length $n(n-2)$.
+\texttt{code/rebuild.py} uses the eight files in \texttt{code/sources.sha256}.
+Relabel each square by row six for records 5, 38, 57, 78 and 79 of
+\texttt{maxMOLS9.3.txt}, by row one otherwise (indices start at one).
+Sort rows by the first column of the first square. Store each square
+in row order, omitting the identity first row and forced last row.
+
+\FloatBarrier
+\Needspace{8\baselineskip}
+\markboth{References}{}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small\raggedright\setlength{\itemsep}{2pt plus 1pt}
+\bibitem{BS}
+S.~Ball and R.~Simoens,
+\href{https://doi.org/10.1103/hxzf-nmpx}{\emph{Thirty-six quantum officers are entangled}},
+Phys.\ Rev.\ Lett.\ \textbf{137} (2026), 050202.
+
+\bibitem{BSlarge}
+S.~Ball and R.~Simoens,
+\emph{Large sets of mutually orthogonal quantum Latin squares},
+\arx{2607.12933v2} (2026).
+
+\bibitem{EW}
+J.~Egan and I.~M.~Wanless,
+\href{https://doi.org/10.1090/mcom/3010}{\emph{Enumeration of MOLS of small order}},
+Math.\ Comp.\ \textbf{85} (2016), 799--824. See also \arx{1406.3681}.
+\href{https://users.monash.edu.au/~iwanless/data/MOLS/}{Catalogue of species representatives}, accessed 20 December 2026.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\href{https://doi.org/10.1145/3372885.3373824}{\emph{The Lean mathematical library}},
+Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs,
+ACM, 2020.
+
+\bibitem{Lean}
+L.~de Moura and S.~Ullrich,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean 4 theorem prover and programming language}},
+Automated Deduction -- CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+
+\bibitem{MV}
+B.~Musto and J.~Vicary,
+\href{https://doi.org/10.26421/QIC16.15-16-4}{\emph{Quantum Latin squares and unitary error bases}},
+Quantum Inf.\ Comput.\ \textbf{16} (2016), 1318--1332.
+
+\bibitem{MV2}
+B.~Musto and J.~Vicary,
+\href{https://doi.org/10.4204/EPTCS.287.15}{\emph{Orthogonality for quantum Latin isometry squares}},
+Electron.\ Proc.\ Theor.\ Comput.\ Sci.\ \textbf{287} (2019), 253--266.
+
+\bibitem{Rather}
+S.~A.~Rather, A.~Burchardt, W.~Bruzda, G.~Rajchel-Mieldzio\'c,
+A.~Lakshminarayan and K.~\.Zyczkowski,
+\href{https://doi.org/10.1103/PhysRevLett.128.080507}{\emph{Thirty-six entangled officers of Euler: quantum solution to a classically impossible problem}},
+Phys.\ Rev.\ Lett.\ \textbf{128} (2022), 080507.
+
+\bibitem{ZC}
+Y.~Zhang and H.~Cao,
+\emph{Resolvable quantum Latin squares with maximal cardinality},
+\arx{2608.29201v2} (2026).
+
+\end{thebibliography}
+\end{document}

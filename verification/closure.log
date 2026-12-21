@@ -1,0 +1,11 @@
+Python 3.12.3 scope closure C++ False
+PASS   binary rank, connectedness, shortcuts, pruning and anti-triangle controls
+PASS   256 small matrix checks, modular controls, damaged data and partition checks
+Indexed 4 coordinates, 2165 arrays
+Indexed 5 coordinates, 39 arrays
+Deletions 195 onto 38
+Extensions 1017 onto 39
+Component swaps 4 coordinates, 19200 of which 19036 change species
+Component swaps 5 coordinates, 223 of which 223 change species
+PASS actual relabelings verified on all outputs.
+PASS   elapsed 1932.82 s

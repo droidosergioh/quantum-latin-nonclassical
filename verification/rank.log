@@ -1,0 +1,15 @@
+Python 3.12.3 scope rank C++ False
+PASS   binary rank, connectedness, shortcuts, pruning and anti-triangle controls
+PASS   256 small matrix checks, modular controls, damaged data and partition checks
+n=7 d=4   5 maximal   2 extendible
+n=8 d=5   38 maximal   1 extendible
+n=9 d=5   232 maximal   139 extendible
+n=7 d=4     7 distinct arrays     147 pairs of rank 12 mod 5
+n=8 d=5    39 distinct arrays    1092 pairs of rank 12 mod 5
+n=9 d=5   371 distinct arrays   13356 pairs of rank 20 mod 5
+PASS   14595 full-rank tests
+n = 7 arrays 7 minors 147 absolute determinant range 1 4 units 38
+n = 8 arrays 39 minors 1092 absolute determinant range 1 4 units 950
+n = 9 arrays 371 minors 13356 absolute determinant range 1 36 units 3174
+PASS 14595 nonzero integer determinants, 1251 invalid witnesses rejected.
+PASS   elapsed 98.60 s

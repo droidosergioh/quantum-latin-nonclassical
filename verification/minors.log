@@ -1,0 +1,4 @@
+n = 7 arrays 7 minors 147 absolute determinant range 1 4 units 38
+n = 8 arrays 39 minors 1092 absolute determinant range 1 4 units 950
+n = 9 arrays 371 minors 13356 absolute determinant range 1 36 units 3174
+PASS 14595 nonzero integer determinants, 1251 invalid witnesses rejected.

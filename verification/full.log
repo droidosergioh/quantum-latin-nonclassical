@@ -1,0 +1,49 @@
+Python 3.12.3 scope all C++ True
+PASS   binary rank, connectedness, shortcuts, pruning and anti-triangle controls
+PASS   256 small matrix checks, modular controls, damaged data and partition checks
+n=7 d=4   5 maximal   2 extendible
+n=8 d=5   38 maximal   1 extendible
+n=9 d=5   232 maximal   139 extendible
+n=7 d=4     7 distinct arrays     147 pairs of rank 12 mod 5
+n=8 d=5    39 distinct arrays    1092 pairs of rank 12 mod 5
+n=9 d=5   371 distinct arrays   13356 pairs of rank 20 mod 5
+PASS   14595 full-rank tests
+n = 7 arrays 7 minors 147 absolute determinant range 1 4 units 38
+n = 8 arrays 39 minors 1092 absolute determinant range 1 4 units 950
+n = 9 arrays 371 minors 13356 absolute determinant range 1 36 units 3174
+PASS 14595 nonzero integer determinants, 1251 invalid witnesses rejected.
+order 7   2 outputs   49 distinct character rays
+order 9   3 outputs   81 distinct character rays
+order 4   1 outputs   exact integer rays [4, 6, 8]
+order 8   finite-field example matches nonmaximal index 18
+direction map (0, 1, 3, 2) letter maps [[0, 1, 4, 5, 7, 6, 2, 3], [0, 7, 5, 3, 2, 4, 6, 1], [0, 4, 7, 2, 5, 1, 3, 6], [0, 6, 1, 7, 4, 3, 5, 2]]
+order 8   3 outputs   exact integer rays [8, 10, 12, 14, 16]
+order 16   7 outputs   exact integer rays [16, 18, 20, 22, 24, 26, 28, 30, 32]
+PASS   existence examples
+Checking planes and partitions. Full enumeration: True
+n=8 d=4   2165 distinct arrays   2145 matching certificates   20 other cases
+Pruned 2165 arrays, no triangles
+Nullities {0: 1844243, 1: 91001, 2: 4492, 3: 99, 4: 5}
+Surviving edge counts {0: 2155, 64: 3, 128: 4, 448: 1, 576: 1, 1120: 1}
+Nonempty edge sets with partition profiles {410: (128, {}), 452: (128, {}), 924: (64, {}), 944: (64, {}), 2009: (64, {}), 2135: (128, {0: 1}), 2142: (128, {0: 1}), 2143: (448, {4: 16}), 2145: (1120, {0: 60, 4: 764}), 2163: (576, {4: 100, 3: 8})}
+PASS   per-record partition counts on all 38 extendible arrays
+Switchable arrays by index in the nonmaximal file {16: {4: 16}, 18: {0: 60, 4: 764}, 36: {3: 8, 4: 100}}
+Other partitions by matching number {0: 69}
+PASS   1017 partitions   3 switchable species
+7 distinct alternative invariants
+2 extendible arrays
+7-4.txt inputs 7 nullities 0=4095 1=21 edges 0=7 triangles 0
+C++ rejected 3 damaged files and a multi-file call
+39 distinct alternative invariants
+1 extendible arrays
+8-5.txt inputs 39 nullities 0=43596 1=84 edges 0=39 triangles 0
+371 distinct alternative invariants
+139 extendible arrays
+9-5.txt inputs 371 nullities 0=598398 1=2622 edges 0=371 triangles 0
+2165 distinct alternative invariants
+C++ confirmed the 38 rows of partitions.txt
+Surviving edge sets {410: 128, 452: 128, 924: 64, 944: 64, 2009: 64, 2135: 128, 2142: 128, 2143: 448, 2145: 1120, 2163: 576}
+1017 partitions, 3 switchable species {16: {4: 16}, 18: {0: 60, 4: 764}, 36: {3: 8, 4: 100}}
+8-4.txt inputs 2165 nullities 0=1844243 1=91001 2=4492 3=99 4=5 edges 0=2155 64=3 128=4 448=1 576=1 1120=1 triangles 0
+PASS   alternative invariants, rank, support and partition calculations
+PASS   elapsed 4504.42 s
