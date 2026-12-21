@@ -1,6 +1,6 @@
 # Bounds for nonclassical families of orthogonal quantum Latin squares
 
-**Version 1.0, 21 December 2026.** Author: Sergio Hernandez Lopez (Accon Smart, Spain). [Read the paper](paper/rigidity.pdf) · [LaTeX source](paper/rigidity.tex) · [Lean proof](formal/README.md) · [Computation and data guide](verification/COMPUTATIONS.md)
+**Version 1.0, 21 December 2026.** Author: Sergio Hernandez Lopez (Accon Smart, Spain), ORCID [0009-0005-5391-1259](https://orcid.org/0009-0005-5391-1259). [Read the paper](paper/rigidity.pdf) · [LaTeX source](paper/rigidity.tex) · [Lean proof](formal/README.md) · [Computation and data guide](verification/COMPUTATIONS.md)
 
 A quantum Latin square of order $n$ assigns unit vectors in $\mathbb C^n$ to cells of a grid, with an orthonormal basis on every row and column. Two squares are orthogonal when their cellwise tensor products form an orthonormal basis. A square is nonclassical if it contains more than $n$ distinct rays. Define $M(n)$ by maximizing family size subject to **at least one** member being nonclassical, with value zero if none exists. The other members may be classical or nonclassical.
 
